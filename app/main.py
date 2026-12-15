@@ -1,15 +1,11 @@
 from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import create_async_engine
 import redis.asyncio as redis
 
 from app.core.config import settings
+from app.core.database import engine
 
 app = FastAPI(title="LedgerFlow Billing API", version="0.1.0")
-
-# Создаём асинхронный движок для проверки подключения к PostgreSQL
-engine = create_async_engine(settings.database_url)
-
 
 @app.get("/health")
 async def health_check():
