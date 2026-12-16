@@ -51,6 +51,26 @@ class LedgerService:
         return account, entry
 
     @staticmethod
+    async def get_entries(db: AsyncSession, account_id: int) -> list[LedgerEntry]:
+        stmt = (
+            select(LedgerEntry)
+            .where(LedgerEntry.account_id == account_id)
+            .order_by(LedgerEntry.created_at.desc())
+        )
+        result = await db.scalars(stmt)
+        return list(result.all())
+
+    @staticmethod
+    async def get_entries(db: AsyncSession, account_id: int) -> list[LedgerEntry]:
+        stmt = (
+            select(LedgerEntry)
+            .where(LedgerEntry.account_id == account_id)
+            .order_by(LedgerEntry.created_at.desc())
+        )
+        result = await db.scalars(stmt)
+        return list(result.all())
+
+    @staticmethod
     async def charge(
         db: AsyncSession,
         payload: TransactionRequest,

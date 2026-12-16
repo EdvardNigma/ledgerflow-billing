@@ -9,6 +9,7 @@ from app.schemas.ledger import (
     UserCreateRequest,
 )
 from app.services.ledger import LedgerService
+from app.schemas.ledger import LedgerEntryResponse
 
 router = APIRouter(prefix="/api/v1/ledger", tags=["Ledger"])
 
@@ -40,3 +41,17 @@ async def charge_funds(
     db: AsyncSession = Depends(get_db),
 ):
     return await LedgerService.charge(db, payload, idempotency_key)
+
+@router.get("/accounts/{account_id}/entries", response_model=list[LedgerEntryResponse])
+async def list_account_entries(
+    account_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    return await LedgerService.get_entries(db, account_id)
+
+@router.get("/accounts/{account_id}/entries", response_model=list[LedgerEntryResponse])
+async def list_account_entries(
+    account_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    return await LedgerService.get_entries(db, account_id)

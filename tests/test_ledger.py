@@ -52,3 +52,11 @@ async def test_full_ledger_flow_and_idempotency():
         )
         assert fail_resp.status_code == 400
         assert fail_resp.json()["detail"] == "Insufficient funds"
+        
+        # 5. Проверяем выписку по счёту (должно быть 2 операции: списание и пополнение)
+        entries_resp = await client.get(f"/api/v1/ledger/accounts/{account_id}/entries")
+        assert entries_resp.status_code == 200
+        entries = entries_resp.json()
+        assert len(entries) == 2
+        assert entries[0]["entry_type"] == "charge"
+        assert entries[1]["entry_type"] == "deposit"

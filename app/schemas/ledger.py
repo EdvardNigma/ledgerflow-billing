@@ -32,3 +32,25 @@ class TransactionResponse(BaseModel):
     amount: Decimal
     new_balance: Decimal
     entry_type: str
+
+class LedgerEntryResponse(BaseModel):
+    id: int
+    transaction_id: uuid.UUID
+    account_id: int
+    amount: Decimal
+    entry_type: str
+    description: str | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class LedgerEntryResponse(BaseModel):
+    id: int
+    transaction_id: uuid.UUID
+    account_id: int
+    amount: Decimal
+    entry_type: str
+    description: str | None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
