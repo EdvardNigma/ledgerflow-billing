@@ -4,8 +4,10 @@ import redis.asyncio as redis
 
 from app.core.config import settings
 from app.core.database import engine
+from app.api.ledger import router as ledger_router
 
 app = FastAPI(title="LedgerFlow Billing API", version="0.1.0")
+app.include_router(ledger_router)
 
 @app.get("/health")
 async def health_check():
