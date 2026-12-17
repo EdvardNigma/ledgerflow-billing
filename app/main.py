@@ -9,6 +9,7 @@ from app.api.subscription import router as subscription_router
 from app.core.config import settings
 from app.core.database import engine
 from app.services.worker import billing_worker_loop
+from app.api.webhook import router as webhook_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -26,6 +27,7 @@ app = FastAPI(title="LedgerFlow Billing API", version="0.1.0", lifespan=lifespan
 
 app.include_router(ledger_router)
 app.include_router(subscription_router)
+app.include_router(webhook_router)
 
 @app.get("/health")
 async def health_check():
