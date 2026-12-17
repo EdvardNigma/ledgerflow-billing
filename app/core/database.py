@@ -4,10 +4,12 @@ from sqlalchemy.orm import DeclarativeBase
 
 from app.core.config import settings
 
+from sqlalchemy.pool import NullPool
 # 1. Создаём асинхронный движок (пул подключений к PostgreSQL)
 engine = create_async_engine(
     settings.database_url,
     echo=False,  # Поставь True, если захочешь видеть все SQL-запросы в терминале
+    poolclass=NullPool
 )
 
 # 2. Фабрика сессий: будет выдавать по одной изолированной сессии на каждый HTTP-запрос
