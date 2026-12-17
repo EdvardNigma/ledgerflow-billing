@@ -1,6 +1,9 @@
 from decimal import Decimal
 import hashlib
 import hmac
+import json
+import redis.asyncio as redis
+
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,16 +39,34 @@ async def handle_payment_webhook(
     raw_body = await request.body()
     verify_signature(raw_body, x_signature)
 
-    deposit_req = TransactionRequest(
-        account_id=payload.account_id,
-        amount=payload.amount,
-        description=f"External payment {payload.payment_id}",
-    )
-    account, entry = await LedgerService.deposit(db, deposit_req)
-    return TransactionResponse(
-        transaction_id=entry.transaction_id,
-        account_id=account.id,
-        amount=entry.amount,
-        new_balance=account.balance,
-        entry_type=entry.entry_type,
-    )
+    redis_client = redis.from_url(settings.redis_url)
+    cache_key = f"webhook:payment:{payload.payment_id}"
+    try:
+        if cache_key:
+            cached = await redis_client.get(cache_key)
+            if cached:
+                return json.loads(cached)
+
+        deposit_req = TransactionRequest(
+            account_id=payload.account_id,
+            amount=payload.amount,
+            description=f"External payment {payload.payment_id}",
+        )
+        account, entry = await LedgerService.deposit(db, deposit_req)
+
+        result = {
+            "transaction_id": str(entry.transaction_id),
+            "account_id": account.id,
+            "amount": str(payload.amount),
+            "new_balance": str(account.balance),
+            "entry_type": entry.entry_type,
+        }
+
+        if cache_key:
+            await redis_client.set(cache_key, json.dumps(result), ex=86400)
+
+        return result
+    finally:
+        await redis_client.aclose()
+
+
