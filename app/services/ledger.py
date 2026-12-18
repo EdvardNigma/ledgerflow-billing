@@ -10,6 +10,7 @@ from app.core.config import settings
 from app.models.ledger import Account, LedgerEntry
 from app.models.user import User
 from app.schemas.ledger import TransactionRequest, UserCreateRequest
+from app.services.notifier import send_telegram_notification
 
 class LedgerService:
     @staticmethod
@@ -48,6 +49,13 @@ class LedgerService:
         )
         db.add(entry)
         await db.commit()
+
+        user = await db.scalar(select(User).where(User.id == account.user_id))
+        if user:
+            await send_telegram_notification(
+                user.telegram_id,
+                f"💰 Пополнение счёта #{account.id}: <b>+{payload.amount} {account.currency}</b>\n"
+                f"Текущий баланс: <b>{account.balance} {account.currency}</b>",
         return account, entry
 
     @staticmethod
@@ -118,6 +126,13 @@ class LedgerService:
             if cache_key:
                 await redis_client.set(cache_key, json.dumps(result), ex=86400)
 
+                user = await db.scalar(select(User).where(User.id == account.user_id))
+                if user:
+                    await send_telegram_notification(
+                        user.telegram_id,
+                        f"💳 Списание со счёта #{account.id}: <b>-{payload.amount} {account.currency}</b>\n"
+                        f"Остаток на счёте: <b>{account.balance} {account.currency}</b>",
+                    )
             return result
         finally:
             await redis_client.aclose()
