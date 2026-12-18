@@ -55,18 +55,9 @@ class LedgerService:
             await send_telegram_notification(
                 user.telegram_id,
                 f"💰 Пополнение счёта #{account.id}: <b>+{payload.amount} {account.currency}</b>\n"
-                f"Текущий баланс: <b>{account.balance} {account.currency}</b>",)
+                f"Текущий баланс: <b>{account.balance} {account.currency}</b>",
+            )
         return account, entry
-
-    @staticmethod
-    async def get_entries(db: AsyncSession, account_id: int) -> list[LedgerEntry]:
-        stmt = (
-            select(LedgerEntry)
-            .where(LedgerEntry.account_id == account_id)
-            .order_by(LedgerEntry.created_at.desc())
-        )
-        result = await db.scalars(stmt)
-        return list(result.all())
 
     @staticmethod
     async def get_entries(db: AsyncSession, account_id: int) -> list[LedgerEntry]:
@@ -126,13 +117,15 @@ class LedgerService:
             if cache_key:
                 await redis_client.set(cache_key, json.dumps(result), ex=86400)
 
-                user = await db.scalar(select(User).where(User.id == account.user_id))
-                if user:
-                    await send_telegram_notification(
-                        user.telegram_id,
-                        f"💳 Списание со счёта #{account.id}: <b>-{payload.amount} {account.currency}</b>\n"
-                        f"Остаток на счёте: <b>{account.balance} {account.currency}</b>",
-                    )
+            user = await db.scalar(select(User).where(User.id == account.user_id))
+            if user:
+                await send_telegram_notification(
+                    user.telegram_id,
+                    f"💳 Списание со счёта #{account.id}: <b>-{payload.amount} {account.currency}</b>\n"
+                    f"Остаток на счёте: <b>{account.balance} {account.currency}</b>",
+                )
+
             return result
         finally:
             await redis_client.aclose()
+
