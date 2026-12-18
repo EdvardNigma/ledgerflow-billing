@@ -55,7 +55,7 @@ class LedgerService:
             await send_telegram_notification(
                 user.telegram_id,
                 f"💰 Пополнение счёта #{account.id}: <b>+{payload.amount} {account.currency}</b>\n"
-                f"Текущий баланс: <b>{account.balance} {account.currency}</b>",
+                f"Текущий баланс: <b>{account.balance} {account.currency}</b>",)
         return account, entry
 
     @staticmethod
