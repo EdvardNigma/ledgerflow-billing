@@ -48,10 +48,3 @@ async def list_account_entries(
     db: AsyncSession = Depends(get_db),
 ):
     return await LedgerService.get_entries(db, account_id)
-
-@router.get("/accounts/{account_id}/entries", response_model=list[LedgerEntryResponse])
-async def list_account_entries(
-    account_id: int,
-    db: AsyncSession = Depends(get_db),
-):
-    return await LedgerService.get_entries(db, account_id)
